@@ -56,7 +56,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"UID", "Name", "Interval"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					p := item.(client.Playlist)
 					return []string{p.UID, p.Name, p.Interval}
 				},

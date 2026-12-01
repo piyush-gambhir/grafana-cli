@@ -352,7 +352,7 @@ func verifyChecksum(ctx context.Context, filePath, checksumURL, archive string) 
 	}
 
 	var expected string
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == archive {
 			expected = strings.ToLower(fields[0])
@@ -488,7 +488,7 @@ func archiveEntryName(name string) (string, error) {
 	if path.IsAbs(name) || strings.ContainsAny(name, `\:`) {
 		return "", fmt.Errorf("unsafe path %q in the release archive", name)
 	}
-	for _, part := range strings.Split(name, "/") {
+	for part := range strings.SplitSeq(name, "/") {
 		if part == ".." {
 			return "", fmt.Errorf("unsafe path %q in the release archive", name)
 		}

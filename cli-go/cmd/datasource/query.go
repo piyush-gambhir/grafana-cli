@@ -142,7 +142,7 @@ func queryLoki(ctx context.Context, c *client.Client, f *cmdutil.Factory, uid, q
 	}
 }
 
-func lokiJSONEnvelope(r *client.LokiQueryResponse) (interface{}, error) {
+func lokiJSONEnvelope(r *client.LokiQueryResponse) (any, error) {
 	switch r.Data.ResultType {
 	case "streams", "":
 		streams, err := r.Data.Streams()
@@ -217,7 +217,7 @@ func renderLokiStreams(f *cmdutil.Factory, result *client.LokiQueryResponse) err
 	}
 	return output.Print(f.IOStreams.Out, "table", rows, &output.TableDef{
 		Headers: []string{"Timestamp", "Labels", "Line"},
-		RowFunc: func(item interface{}) []string {
+		RowFunc: func(item any) []string {
 			r := item.(queryResultRow)
 			line := r.Value
 			if len(line) > 200 {
@@ -266,7 +266,7 @@ func renderLokiSamples(f *cmdutil.Factory, result *client.LokiQueryResponse) err
 	}
 	return output.Print(f.IOStreams.Out, "table", rows, &output.TableDef{
 		Headers: []string{"Metric", "Timestamp", "Value"},
-		RowFunc: func(item interface{}) []string {
+		RowFunc: func(item any) []string {
 			r := item.(queryResultRow)
 			return []string{r.Labels, r.Timestamp, r.Value}
 		},
@@ -314,7 +314,7 @@ func queryPrometheus(ctx context.Context, c *client.Client, f *cmdutil.Factory, 
 
 	return output.Print(f.IOStreams.Out, "table", rows, &output.TableDef{
 		Headers: []string{"Metric", "Timestamp", "Value"},
-		RowFunc: func(item interface{}) []string {
+		RowFunc: func(item any) []string {
 			r := item.(queryResultRow)
 			return []string{r.Labels, r.Timestamp, r.Value}
 		},
@@ -399,7 +399,7 @@ func formatNanosTimestamp(ns string) string {
 	return time.Unix(0, n).UTC().Format("2006-01-02T15:04:05.000Z")
 }
 
-func formatPromTimestamp(v interface{}) string {
+func formatPromTimestamp(v any) string {
 	switch ts := v.(type) {
 	case float64:
 		sec := int64(ts)

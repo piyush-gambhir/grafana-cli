@@ -52,7 +52,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, result.Result.Tags, &output.TableDef{
 				Headers: []string{"Tag", "Count"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					t := item.(client.AnnotationTag)
 					return []string{t.Tag, fmt.Sprintf("%d", t.Count)}
 				},

@@ -58,7 +58,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, perms, &output.TableDef{
 				Headers: []string{"User", "Team", "Role", "Permission"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					p := item.(client.FolderPermission)
 					user := p.UserLogin
 					if user == "" {

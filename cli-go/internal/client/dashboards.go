@@ -23,8 +23,8 @@ type DashboardSearchResult struct {
 }
 
 type DashboardFullResponse struct {
-	Meta      DashboardMeta          `json:"meta"`
-	Dashboard map[string]interface{} `json:"dashboard"`
+	Meta      DashboardMeta  `json:"meta"`
+	Dashboard map[string]any `json:"dashboard"`
 }
 
 type DashboardMeta struct {
@@ -38,11 +38,11 @@ type DashboardMeta struct {
 }
 
 type DashboardCreateRequest struct {
-	Dashboard map[string]interface{} `json:"dashboard"`
-	FolderID  int64                  `json:"folderId,omitempty"`
-	FolderUID string                 `json:"folderUid,omitempty"`
-	Overwrite bool                   `json:"overwrite,omitempty"`
-	Message   string                 `json:"message,omitempty"`
+	Dashboard map[string]any `json:"dashboard"`
+	FolderID  int64          `json:"folderId,omitempty"`
+	FolderUID string         `json:"folderUid,omitempty"`
+	Overwrite bool           `json:"overwrite,omitempty"`
+	Message   string         `json:"message,omitempty"`
 }
 
 type DashboardCreateResponse struct {

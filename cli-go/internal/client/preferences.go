@@ -9,7 +9,7 @@ type Preferences struct {
 	Timezone         string                 `json:"timezone"`
 	WeekStart        string                 `json:"weekStart"`
 	Language         string                 `json:"language,omitempty"`
-	QueryHistory     QueryHistoryPreference `json:"queryHistory,omitempty"`
+	QueryHistory     QueryHistoryPreference `json:"queryHistory"`
 }
 
 type QueryHistoryPreference struct {

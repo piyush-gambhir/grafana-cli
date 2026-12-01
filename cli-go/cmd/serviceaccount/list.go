@@ -56,7 +56,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, result.ServiceAccounts, &output.TableDef{
 				Headers: []string{"ID", "Name", "Login", "Role", "Tokens", "Disabled"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					sa := item.(client.ServiceAccount)
 					return []string{
 						fmt.Sprintf("%d", sa.ID),

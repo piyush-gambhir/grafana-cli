@@ -43,7 +43,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"Name", "Provenance"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					t := item.(client.AlertTemplate)
 					return []string{t.Name, t.Provenance}
 				},

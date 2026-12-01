@@ -43,7 +43,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"Name", "Intervals", "Provenance"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					mt := item.(client.MuteTiming)
 					return []string{mt.Name, fmt.Sprintf("%d", len(mt.TimeIntervals)), mt.Provenance}
 				},

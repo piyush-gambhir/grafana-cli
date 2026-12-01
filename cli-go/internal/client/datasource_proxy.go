@@ -89,7 +89,7 @@ func (d *PrometheusQueryData) UnmarshalJSON(b []byte) error {
 	}
 	switch raw.ResultType {
 	case "scalar", "string":
-		var pair []interface{}
+		var pair []any
 		if err := json.Unmarshal(raw.Result, &pair); err != nil {
 			return fmt.Errorf("decoding %s result: %w", raw.ResultType, err)
 		}
@@ -105,8 +105,8 @@ func (d *PrometheusQueryData) UnmarshalJSON(b []byte) error {
 
 type PrometheusResult struct {
 	Metric map[string]string `json:"metric"`
-	Value  []interface{}     `json:"value,omitempty"`
-	Values [][]interface{}   `json:"values,omitempty"`
+	Value  []any             `json:"value,omitempty"`
+	Values [][]any           `json:"values,omitempty"`
 }
 
 func (c *Client) DatasourceProxyQueryLoki(ctx context.Context, uid string, queryType string, expr string, start, end string, limit int, direction string) (*LokiQueryResponse, error) {

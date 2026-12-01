@@ -72,7 +72,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, result.Result.Elements, &output.TableDef{
 				Headers: []string{"UID", "Name", "Kind", "Type", "Folder", "Connections"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					le := item.(client.LibraryElement)
 					kindStr := "panel"
 					if le.Kind == 2 {

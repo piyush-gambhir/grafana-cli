@@ -7,34 +7,34 @@ import (
 )
 
 type AlertRule struct {
-	ID                          int64                  `json:"id"`
-	UID                         string                 `json:"uid"`
-	OrgID                       int64                  `json:"orgID"`
-	FolderUID                   string                 `json:"folderUID"`
-	RuleGroup                   string                 `json:"ruleGroup"`
-	Title                       string                 `json:"title"`
-	Condition                   string                 `json:"condition"`
-	Data                        []AlertQuery           `json:"data"`
-	NoDataState                 string                 `json:"noDataState"`
-	ExecErrState                string                 `json:"execErrState"`
-	For                         string                 `json:"for"`
-	KeepFiringFor               string                 `json:"keep_firing_for,omitempty"`
-	Annotations                 map[string]string      `json:"annotations,omitempty"`
-	Labels                      map[string]string      `json:"labels,omitempty"`
-	Updated                     string                 `json:"updated,omitempty"`
-	Provenance                  string                 `json:"provenance,omitempty"`
-	IsPaused                    bool                   `json:"isPaused"`
-	NotificationSettings        map[string]interface{} `json:"notification_settings,omitempty"`
-	Record                      map[string]interface{} `json:"record,omitempty"`
-	MissingSeriesEvalsToResolve *int64                 `json:"missingSeriesEvalsToResolve,omitempty"`
+	ID                          int64             `json:"id"`
+	UID                         string            `json:"uid"`
+	OrgID                       int64             `json:"orgID"`
+	FolderUID                   string            `json:"folderUID"`
+	RuleGroup                   string            `json:"ruleGroup"`
+	Title                       string            `json:"title"`
+	Condition                   string            `json:"condition"`
+	Data                        []AlertQuery      `json:"data"`
+	NoDataState                 string            `json:"noDataState"`
+	ExecErrState                string            `json:"execErrState"`
+	For                         string            `json:"for"`
+	KeepFiringFor               string            `json:"keep_firing_for,omitempty"`
+	Annotations                 map[string]string `json:"annotations,omitempty"`
+	Labels                      map[string]string `json:"labels,omitempty"`
+	Updated                     string            `json:"updated,omitempty"`
+	Provenance                  string            `json:"provenance,omitempty"`
+	IsPaused                    bool              `json:"isPaused"`
+	NotificationSettings        map[string]any    `json:"notification_settings,omitempty"`
+	Record                      map[string]any    `json:"record,omitempty"`
+	MissingSeriesEvalsToResolve *int64            `json:"missingSeriesEvalsToResolve,omitempty"`
 }
 
 type AlertQuery struct {
-	RefID             string                 `json:"refId"`
-	QueryType         string                 `json:"queryType,omitempty"`
-	RelativeTimeRange RelativeTimeRange      `json:"relativeTimeRange"`
-	DatasourceUID     string                 `json:"datasourceUid"`
-	Model             map[string]interface{} `json:"model"`
+	RefID             string            `json:"refId"`
+	QueryType         string            `json:"queryType,omitempty"`
+	RelativeTimeRange RelativeTimeRange `json:"relativeTimeRange"`
+	DatasourceUID     string            `json:"datasourceUid"`
+	Model             map[string]any    `json:"model"`
 }
 
 type RelativeTimeRange struct {
@@ -50,12 +50,12 @@ type AlertRuleGroup struct {
 }
 
 type ContactPoint struct {
-	UID                   string                 `json:"uid"`
-	Name                  string                 `json:"name"`
-	Type                  string                 `json:"type"`
-	Settings              map[string]interface{} `json:"settings"`
-	DisableResolveMessage bool                   `json:"disableResolveMessage"`
-	Provenance            string                 `json:"provenance,omitempty"`
+	UID                   string         `json:"uid"`
+	Name                  string         `json:"name"`
+	Type                  string         `json:"type"`
+	Settings              map[string]any `json:"settings"`
+	DisableResolveMessage bool           `json:"disableResolveMessage"`
+	Provenance            string         `json:"provenance,omitempty"`
 }
 
 type NotificationPolicy struct {

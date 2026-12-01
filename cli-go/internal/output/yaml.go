@@ -10,7 +10,7 @@ import (
 
 type YAMLFormatter struct{}
 
-func (f *YAMLFormatter) Format(w io.Writer, data interface{}, _ *TableDef) error {
+func (f *YAMLFormatter) Format(w io.Writer, data any, _ *TableDef) error {
 	j, err := json.Marshal(data)
 	if err != nil {
 		return fmt.Errorf("marshaling YAML: %w", err)

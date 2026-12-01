@@ -7,18 +7,18 @@ import (
 )
 
 type LibraryElement struct {
-	ID          int64                  `json:"id"`
-	OrgID       int64                  `json:"orgId"`
-	FolderID    int64                  `json:"folderId"`
-	FolderUID   string                 `json:"folderUid,omitempty"`
-	UID         string                 `json:"uid"`
-	Name        string                 `json:"name"`
-	Kind        int                    `json:"kind"`
-	Type        string                 `json:"type"`
-	Description string                 `json:"description"`
-	Model       map[string]interface{} `json:"model"`
-	Version     int64                  `json:"version"`
-	Meta        LibraryElementMeta     `json:"meta"`
+	ID          int64              `json:"id"`
+	OrgID       int64              `json:"orgId"`
+	FolderID    int64              `json:"folderId"`
+	FolderUID   string             `json:"folderUid,omitempty"`
+	UID         string             `json:"uid"`
+	Name        string             `json:"name"`
+	Kind        int                `json:"kind"`
+	Type        string             `json:"type"`
+	Description string             `json:"description"`
+	Model       map[string]any     `json:"model"`
+	Version     int64              `json:"version"`
+	Meta        LibraryElementMeta `json:"meta"`
 }
 
 type LibraryElementMeta struct {
@@ -53,20 +53,20 @@ type LibraryElementResult struct {
 }
 
 type LibraryElementCreateRequest struct {
-	FolderID  int64                  `json:"folderId,omitempty"`
-	FolderUID string                 `json:"folderUid,omitempty"`
-	Name      string                 `json:"name"`
-	Kind      int                    `json:"kind"`
-	Model     map[string]interface{} `json:"model"`
+	FolderID  int64          `json:"folderId,omitempty"`
+	FolderUID string         `json:"folderUid,omitempty"`
+	Name      string         `json:"name"`
+	Kind      int            `json:"kind"`
+	Model     map[string]any `json:"model"`
 }
 
 type LibraryElementUpdateRequest struct {
-	FolderID  int64                  `json:"folderId,omitempty"`
-	FolderUID string                 `json:"folderUid,omitempty"`
-	Name      string                 `json:"name"`
-	Kind      int                    `json:"kind"`
-	Model     map[string]interface{} `json:"model"`
-	Version   int64                  `json:"version"`
+	FolderID  int64          `json:"folderId,omitempty"`
+	FolderUID string         `json:"folderUid,omitempty"`
+	Name      string         `json:"name"`
+	Kind      int            `json:"kind"`
+	Model     map[string]any `json:"model"`
+	Version   int64          `json:"version"`
 }
 
 type LibraryElementConnection struct {
