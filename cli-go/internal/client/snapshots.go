@@ -21,8 +21,8 @@ type Snapshot struct {
 }
 
 type SnapshotDetail struct {
-	Meta      SnapshotMeta           `json:"meta"`
-	Dashboard map[string]interface{} `json:"dashboard"`
+	Meta      SnapshotMeta   `json:"meta"`
+	Dashboard map[string]any `json:"dashboard"`
 }
 
 type SnapshotMeta struct {
@@ -34,11 +34,11 @@ type SnapshotMeta struct {
 }
 
 type SnapshotCreateRequest struct {
-	Dashboard map[string]interface{} `json:"dashboard"`
-	Name      string                 `json:"name,omitempty"`
-	Expires   int64                  `json:"expires,omitempty"`
-	External  bool                   `json:"external,omitempty"`
-	Key       string                 `json:"key,omitempty"`
+	Dashboard map[string]any `json:"dashboard"`
+	Name      string         `json:"name,omitempty"`
+	Expires   int64          `json:"expires,omitempty"`
+	External  bool           `json:"external,omitempty"`
+	Key       string         `json:"key,omitempty"`
 }
 
 type SnapshotCreateResponse struct {

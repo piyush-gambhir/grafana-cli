@@ -76,7 +76,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, filtered, &output.TableDef{
 				Headers: []string{"ID", "UID", "Name", "Type", "URL", "Default"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					d := item.(client.Datasource)
 					isDefault := "no"
 					if d.IsDefault {

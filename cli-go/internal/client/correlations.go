@@ -18,7 +18,7 @@ type Correlation struct {
 type CorrelationConfig struct {
 	Type            string                      `json:"type"`
 	Field           string                      `json:"field"`
-	Target          map[string]interface{}      `json:"target,omitempty"`
+	Target          map[string]any              `json:"target,omitempty"`
 	Transformations []CorrelationTransformation `json:"transformations,omitempty"`
 }
 

@@ -43,7 +43,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"UID", "Name", "Type", "Provenance"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					cp := item.(client.ContactPoint)
 					return []string{cp.UID, cp.Name, cp.Type, cp.Provenance}
 				},

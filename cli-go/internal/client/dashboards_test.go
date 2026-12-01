@@ -72,7 +72,7 @@ func TestGetDashboardByUID(t *testing.T) {
 		}
 		json.NewEncoder(w).Encode(DashboardFullResponse{
 			Meta: DashboardMeta{Slug: "test-dash", Version: 3},
-			Dashboard: map[string]interface{}{
+			Dashboard: map[string]any{
 				"id":    float64(42),
 				"title": "Test",
 			},
@@ -121,7 +121,7 @@ func TestCreateDashboard(t *testing.T) {
 
 	c := &Client{BaseURL: ts.URL, HTTPClient: ts.Client(), UserAgent: "test"}
 	result, err := c.CreateDashboard(context.Background(), DashboardCreateRequest{
-		Dashboard: map[string]interface{}{"title": "Test"},
+		Dashboard: map[string]any{"title": "Test"},
 		FolderUID: "folder1",
 	})
 	if err != nil {
@@ -161,7 +161,7 @@ func TestUpdateDashboard(t *testing.T) {
 
 	c := &Client{BaseURL: ts.URL, HTTPClient: ts.Client(), UserAgent: "test"}
 	result, err := c.CreateDashboard(context.Background(), DashboardCreateRequest{
-		Dashboard: map[string]interface{}{"title": "Updated"},
+		Dashboard: map[string]any{"title": "Updated"},
 		Overwrite: true,
 	})
 	if err != nil {

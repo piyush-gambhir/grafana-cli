@@ -164,7 +164,7 @@ func TestCreateContactPoint(t *testing.T) {
 	result, err := c.CreateContactPoint(context.Background(), ContactPoint{
 		Name: "PagerDuty",
 		Type: "pagerduty",
-		Settings: map[string]interface{}{
+		Settings: map[string]any{
 			"integrationKey": "test-key",
 		},
 	})
@@ -301,7 +301,7 @@ func TestListSilences(t *testing.T) {
 
 func TestCreateSilence_OmittedIsEqualDefaultsToTrue(t *testing.T) {
 	var body struct {
-		Matchers []map[string]interface{} `json:"matchers"`
+		Matchers []map[string]any `json:"matchers"`
 	}
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -331,7 +331,7 @@ func TestCreateSilence_OmittedIsEqualDefaultsToTrue(t *testing.T) {
 }
 
 func TestUpdateAlertRule_KeepsPauseRecordAndNotificationFields(t *testing.T) {
-	var body map[string]interface{}
+	var body map[string]any
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decoding body: %v", err)
@@ -355,10 +355,10 @@ func TestUpdateAlertRule_KeepsPauseRecordAndNotificationFields(t *testing.T) {
 	if body["keep_firing_for"] != "2m" {
 		t.Errorf("keep_firing_for = %v, want 2m", body["keep_firing_for"])
 	}
-	if ns, _ := body["notification_settings"].(map[string]interface{}); ns["receiver"] != "email" {
+	if ns, _ := body["notification_settings"].(map[string]any); ns["receiver"] != "email" {
 		t.Errorf("notification_settings = %v", body["notification_settings"])
 	}
-	if rec, _ := body["record"].(map[string]interface{}); rec["metric"] != "m" {
+	if rec, _ := body["record"].(map[string]any); rec["metric"] != "m" {
 		t.Errorf("record = %v", body["record"])
 	}
 	if body["missingSeriesEvalsToResolve"] != float64(2) {

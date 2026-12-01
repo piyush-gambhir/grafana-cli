@@ -45,7 +45,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"ID", "State", "Matchers", "Starts At", "Ends At", "Comment", "Created By"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					s := item.(client.Silence)
 					var matchers []string
 					for _, m := range s.Matchers {

@@ -8,7 +8,7 @@ import (
 )
 
 func TestJSONFormatter_Output(t *testing.T) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"id":   1,
 		"name": "test",
 	}
@@ -22,7 +22,7 @@ func TestJSONFormatter_Output(t *testing.T) {
 
 	output := strings.TrimSpace(buf.String())
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if err := json.Unmarshal([]byte(output), &parsed); err != nil {
 		t.Fatalf("output is not valid JSON: %v\nOutput: %s", err, output)
 	}
@@ -52,7 +52,7 @@ func TestJSONFormatter_PrettyPrint(t *testing.T) {
 }
 
 func TestYAMLFormatter_Output(t *testing.T) {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name":  "test",
 		"count": 42,
 	}
@@ -86,7 +86,7 @@ func TestTableFormatter_Headers(t *testing.T) {
 
 	tableDef := &TableDef{
 		Headers: []string{"Name", "Age"},
-		RowFunc: func(item interface{}) []string {
+		RowFunc: func(item any) []string {
 			i := item.(Item)
 			return []string{i.Name, strings.TrimSpace(strings.Repeat(" ", 0) + string(rune('0'+i.Age/10)) + string(rune('0'+i.Age%10)))}
 		},

@@ -44,7 +44,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, result, &output.TableDef{
 				Headers: []string{"Field", "Value"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					return nil
 				},
 			})

@@ -52,7 +52,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"ID", "Name", "Key", "External", "Expires"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					s := item.(client.Snapshot)
 					return []string{
 						fmt.Sprintf("%d", s.ID),

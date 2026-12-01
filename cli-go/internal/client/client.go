@@ -61,15 +61,15 @@ func (c *Client) Get(ctx context.Context, path string) (*Response, error) {
 	return c.do(ctx, http.MethodGet, path, nil)
 }
 
-func (c *Client) Post(ctx context.Context, path string, body interface{}) (*Response, error) {
+func (c *Client) Post(ctx context.Context, path string, body any) (*Response, error) {
 	return c.do(ctx, http.MethodPost, path, body)
 }
 
-func (c *Client) Put(ctx context.Context, path string, body interface{}) (*Response, error) {
+func (c *Client) Put(ctx context.Context, path string, body any) (*Response, error) {
 	return c.do(ctx, http.MethodPut, path, body)
 }
 
-func (c *Client) Patch(ctx context.Context, path string, body interface{}) (*Response, error) {
+func (c *Client) Patch(ctx context.Context, path string, body any) (*Response, error) {
 	return c.do(ctx, http.MethodPatch, path, body)
 }
 
@@ -77,7 +77,7 @@ func (c *Client) Delete(ctx context.Context, path string) (*Response, error) {
 	return c.do(ctx, http.MethodDelete, path, nil)
 }
 
-func (c *Client) do(ctx context.Context, method, path string, body interface{}) (*Response, error) {
+func (c *Client) do(ctx context.Context, method, path string, body any) (*Response, error) {
 	url := c.BaseURL + path
 
 	var bodyReader io.Reader

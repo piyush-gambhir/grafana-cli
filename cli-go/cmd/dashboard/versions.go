@@ -53,7 +53,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, versions, &output.TableDef{
 				Headers: []string{"Version", "Created By", "Created", "Message"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					v := item.(client.DashboardVersion)
 					return []string{
 						fmt.Sprintf("%d", v.Version),

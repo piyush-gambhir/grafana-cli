@@ -131,7 +131,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"ID", "Dashboard ID", "Text", "Tags", "Time"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					a := item.(client.Annotation)
 					return []string{
 						fmt.Sprintf("%d", a.ID),

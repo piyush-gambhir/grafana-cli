@@ -51,7 +51,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"ID", "Name"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					o := item.(client.Org)
 					return []string{fmt.Sprintf("%d", o.ID), o.Name}
 				},

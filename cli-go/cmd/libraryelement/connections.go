@@ -41,7 +41,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, result.Result, &output.TableDef{
 				Headers: []string{"ID", "Element ID", "Connection ID", "Kind", "Created"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					conn := item.(client.LibraryElementConnection)
 					return []string{
 						fmt.Sprintf("%d", conn.ID),

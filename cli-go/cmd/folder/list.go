@@ -53,7 +53,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"ID", "UID", "Title"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					fl := item.(client.Folder)
 					return []string{
 						fmt.Sprintf("%d", fl.ID),

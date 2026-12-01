@@ -73,7 +73,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, results, &output.TableDef{
 				Headers: []string{"UID", "Title", "Folder", "Tags", "URL"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					d := item.(client.DashboardSearchResult)
 					return []string{
 						d.UID,

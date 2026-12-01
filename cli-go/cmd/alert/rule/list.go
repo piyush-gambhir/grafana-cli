@@ -79,10 +79,7 @@ Examples:
 				if start >= total {
 					filtered = nil
 				} else {
-					end := start + limit
-					if end > total {
-						end = total
-					}
+					end := min(start+limit, total)
 					filtered = filtered[start:end]
 				}
 			}
@@ -94,7 +91,7 @@ Examples:
 
 			return output.Print(f.IOStreams.Out, f.Resolved.Output, filtered, &output.TableDef{
 				Headers: []string{"UID", "Title", "Folder UID", "Rule Group", "Condition", "For"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					r := item.(client.AlertRule)
 					return []string{r.UID, r.Title, r.FolderUID, r.RuleGroup, r.Condition, r.For}
 				},

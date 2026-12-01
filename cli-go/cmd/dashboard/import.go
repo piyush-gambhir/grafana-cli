@@ -50,7 +50,7 @@ Examples:
 				return err
 			}
 
-			var dashboardData map[string]interface{}
+			var dashboardData map[string]any
 			if err := cmdutil.UnmarshalInput(file, &dashboardData); err != nil {
 				return err
 			}
