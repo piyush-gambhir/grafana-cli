@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/piyush-gambhir/grafana-cli/cli-go/internal/report"
 )
 
 var (
@@ -159,19 +161,43 @@ func TestReportBugWithoutGHPrintsLink(t *testing.T) {
 	}
 }
 
-func TestScrubArgValuesRemovesEchoedNames(t *testing.T) {
+func TestFailureValuesRemovedFromEchoedError(t *testing.T) {
 	args := []string{"dashboard", "list", "--folder=acme-payments", "--tag", "deploy-prod", "-o", "json"}
-	msg := `listing dashboards: folder acme-payments not found (tag deploy-prod); output json; value`
-	got := scrubArgValues(newRootCmd(), args, msg)
+	masked, values := maskedCommandLine(newRootCmd(), args)
+	if masked != "grafana dashboard list --folder=<value> --tag <value> -o <value>" {
+		t.Errorf("masked = %q", masked)
+	}
+	msg := `listing dashboards: folder acme-payments not found (tag deploy-prod)`
+	got := report.ScrubValues(msg, values)
 	for _, leak := range []string{"acme-payments", "deploy-prod"} {
 		if strings.Contains(got, leak) {
-			t.Errorf("scrubArgValues kept %q: %s", leak, got)
+			t.Errorf("typed value %q survived: %s", leak, got)
 		}
 	}
-	if !strings.Contains(got, "listing dashboards: folder <value> not found") || !strings.Contains(got, "output json") {
-		t.Errorf("scrubArgValues mangled the message: %s", got)
+	if !strings.Contains(got, "listing dashboards: folder <value> not found") {
+		t.Errorf("message mangled: %s", got)
 	}
-	if got := scrubArgValues(newRootCmd(), []string{"dashboard", "get", "value"}, "dashboard value not found"); got != "dashboard <value> not found" {
-		t.Errorf("value arg: %s", got)
+	// a typed value that matches the placeholder word must still be removed
+	// (report.ScrubValues may nest it as <<value>>; only a leak matters here)
+	_, values = maskedCommandLine(newRootCmd(), []string{"dashboard", "get", "value"})
+	if got := report.ScrubValues("dashboard value not found", values); strings.Contains(strings.ReplaceAll(got, "<value>", ""), "value") || !strings.HasPrefix(got, "dashboard <") {
+		t.Errorf("value arg: %q", got)
+	}
+}
+
+func TestReportBugOffSwitch(t *testing.T) {
+	bin, log := fakeGH(t, `[]`)
+	cfg := t.TempDir()
+	t.Setenv("GRAFANA_NO_BUG_REPORTS", "1") // inherited by the binary through os.Environ
+	_, _, _ = runReport(t, bin, cfg, "dashboard", "get", "acme-revenue-q3")
+	if _, err := os.Stat(filepath.Join(cfg, "grafana-cli", "last-failure.json")); err == nil {
+		t.Fatal("a failure was recorded with GRAFANA_NO_BUG_REPORTS=1")
+	}
+	_, stderr, err := runReport(t, bin, cfg, "report-bug", "-t", "something broke")
+	if err == nil || !strings.Contains(stderr, "GRAFANA_NO_BUG_REPORTS") {
+		t.Fatalf("report-bug while off: %v %q", err, stderr)
+	}
+	if calls, _ := os.ReadFile(log); len(calls) != 0 {
+		t.Fatalf("gh was called while reporting is off: %s", calls)
 	}
 }

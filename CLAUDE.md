@@ -5,7 +5,8 @@
 - **Binary:** `grafana`
 - **Config file:** `~/.config/grafana-cli/config.yaml`
 - **Env vars:** `GRAFANA_URL`, `GRAFANA_TOKEN`, `GRAFANA_USERNAME`, `GRAFANA_PASSWORD`, `GRAFANA_ORG_ID`,
-  `GRAFANA_READ_ONLY`, `GRAFANA_NO_INPUT`, `GRAFANA_QUIET`, `GRAFANA_VERBOSE`, `GRAFANA_NO_UPDATE_NOTIFIER`
+  `GRAFANA_READ_ONLY`, `GRAFANA_NO_INPUT`, `GRAFANA_QUIET`, `GRAFANA_VERBOSE`, `GRAFANA_NO_UPDATE_NOTIFIER`,
+  `GRAFANA_NO_BUG_REPORTS`
 - **Agent safety:** `--read-only` (or `GRAFANA_READ_ONLY=1`, or `read_only` in the profile) blocks every
   write; deletes prompt unless `--confirm` is passed (and fail under `--no-input`);
   `grafana commands resolve -- <args>` shows a command's effect without running it
@@ -515,10 +516,12 @@ grafana config use-profile staging
 ## Bug reports from agents
 
 `grafana report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled
-`agent-report` on piyush-gambhir/grafana-cli. `Execute` records every failed command (masked) and
-panic for it; `recordFailure` also strips the user's argument values (dashboard UIDs, names) from the
-error text before `report.Scrub` runs. `internal/report` is dependency-free and copied verbatim from
-linear-cli; keep the copies in sync. `reportAllowedHosts` is only `github.com`: Grafana servers are
+`agent-report` on piyush-gambhir/grafana-cli. `Execute` records every failed command (masked, with its
+typed values such as dashboard UIDs and names removed from the error via `MaskArgsValues` and
+`Config.Values`) and panic for it. `NO_BUG_REPORTS` or `GRAFANA_NO_BUG_REPORTS` turns all of it off
+(`report.Disabled`). Reports are public, so scrubbing errs toward removing too much. `internal/report`
+is dependency-free and copied verbatim from linear-cli, which holds the reference copy: change it
+there first and keep the copies in sync. `reportAllowedHosts` is only `github.com`: Grafana servers are
 self-hosted or `<stack>.grafana.net`, so every server host is private, and the CLI calls no grafana.com
 API. Triage with `gh issue list -R piyush-gambhir/grafana-cli --label agent-report`.
 

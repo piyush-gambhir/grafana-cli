@@ -94,10 +94,13 @@ do, or a feature you need is missing, report it right away (no need to ask):
 grafana report-bug -t "<one line: what broke>" -d "<what you ran, expected, and got>"
 ```
 
-The last failed command and its error are attached and scrubbed automatically (values, UIDs, names,
-emails, hosts, tokens removed); it prints the issue URL. Don't report login or permission problems
-(401/403), your own invalid input or request bodies, or Grafana outages (HTTP 5xx). Keep private data
-out of the title and description.
+The last failed command and its error are attached and scrubbed automatically (values you typed, UIDs,
+names, numbers, emails, hosts, tokens removed); it prints the issue URL. Reports are **public**:
+describe the behavior, never the data. No server, org, dashboard, folder, datasource, team or people
+names, and no UIDs or ids in the title or description. Don't report login or permission problems
+(401/403), your own invalid input or request bodies, or Grafana outages (HTTP 5xx). If it says bug
+reports are turned off (`NO_BUG_REPORTS` or `GRAFANA_NO_BUG_REPORTS`), don't report and don't work
+around it.
 
 ## Errors
 

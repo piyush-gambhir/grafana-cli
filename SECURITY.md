@@ -17,9 +17,10 @@ public issue. You'll get a reply within a week.
 - `--verbose` logs requests with the `Authorization`, `Cookie` and `Set-Cookie` headers replaced by
   `[REDACTED]`.
 - `grafana update` verifies the SHA-256 checksum of the downloaded release.
-- `grafana report-bug` files public GitHub issues. It scrubs tokens, emails, URLs, hosts, IPs, ids and
-  quoted text, removes the values you passed (dashboard UIDs, names) from error text, keeps only
-  command words and flag names, and never includes your server, dashboards or credentials.
+- `grafana report-bug` files public GitHub issues. It scrubs tokens, emails, URLs, hosts, IPs, ids,
+  long numbers, names and quoted text, removes the values you passed (dashboard UIDs, names) from
+  error text, keeps only command words and flag names, and never includes your server, dashboards or
+  credentials. Turn it off with `NO_BUG_REPORTS=1` or `GRAFANA_NO_BUG_REPORTS=1`.
 
 ## CodeQL build assertion triage (2026-10-29)
 

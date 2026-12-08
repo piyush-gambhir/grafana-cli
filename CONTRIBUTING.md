@@ -169,8 +169,8 @@ This triggers GitHub Actions to:
 
 ## Reporting Issues
 
-- Quickest: `grafana report-bug -t "what broke"` files a scrubbed issue with the last failed command
-  attached (coding agents do this automatically).
+- Quickest: `grafana report-bug -t "what broke"` files a scrubbed, public issue with the last failed
+  command attached (coding agents do this automatically).
 - Or use GitHub Issues and include: CLI version (`grafana version`), OS/arch, command that failed,
   error output (remove tokens, server URLs and private dashboard names)
 - Security problems: report privately (see [SECURITY.md](SECURITY.md))

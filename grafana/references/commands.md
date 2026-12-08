@@ -41,7 +41,7 @@ grafana commands resolve -- <args>
 grafana report-bug -t <text> [-d <text>] [--dry-run] [--last | --no-last]
 ```
 
-Report a bug in the CLI itself as a scrubbed GitHub issue on piyush-gambhir/grafana-cli. Aliases:
+Report a bug in the CLI itself as a scrubbed, public GitHub issue on piyush-gambhir/grafana-cli. Aliases:
 `bug`, `report`. Needs no login and works under `--read-only`. Files through the GitHub CLI (`gh`)
 when it is signed in (an open report with the same title gets a comment instead), else prints a
 prefilled new-issue link. At most 5 reports a day.
@@ -55,7 +55,9 @@ prefilled new-issue link. At most 5 reports a day.
 | `--dry-run` | | Show the report without filing it |
 
 The last failed command is masked (only command words and flag names) and its error is scrubbed of
-the values you passed, tokens, emails, URLs, hosts, IPs, ids and quoted text.
+the values you passed, tokens, emails, URLs, hosts, IPs, ids, long numbers, names and quoted text.
+Turn reporting off with `NO_BUG_REPORTS=1` (all CLIs) or `GRAFANA_NO_BUG_REPORTS=1`: nothing is
+recorded and `report-bug` refuses to file.
 
 Update notice: in an interactive terminal, grafana checks GitHub at most once a day and prints a
 three-line "A new version of grafana is available" notice on stderr after the command's output. It
