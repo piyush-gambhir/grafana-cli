@@ -1,0 +1,202 @@
+package cmd
+
+import (
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+
+	"github.com/piyush-gambhir/grafana-cli/cli-go/internal/build"
+	"github.com/piyush-gambhir/grafana-cli/cli-go/internal/config"
+	"github.com/piyush-gambhir/grafana-cli/cli-go/internal/output"
+	"github.com/piyush-gambhir/grafana-cli/cli-go/internal/report"
+)
+
+// reportRepo receives bug reports.
+const reportRepo = "piyush-gambhir/grafana-cli"
+
+// recentFailure is how old the last failure may be and still be attached by default.
+const recentFailure = 15 * time.Minute
+
+// reportAllowedHosts are public hosts that are the same for every user, so
+// they can stay in reports. Grafana is self-hosted (and Grafana Cloud stacks
+// are <stack>.grafana.net): every server host is private, and subdomains of an
+// allowed host are kept too. The CLI never calls grafana.com APIs.
+var reportAllowedHosts = []string{"github.com"}
+
+func reportConfig() report.Config {
+	return report.Config{
+		App:          "grafana",
+		Repo:         reportRepo,
+		Dir:          config.ConfigDir(),
+		Version:      build.Version,
+		Commit:       build.Commit,
+		Auth:         reportAuthType(),
+		AllowedHosts: reportAllowedHosts,
+	}
+}
+
+// reportAuthType names the auth method in use (never a credential): a bearer
+// token (API key or service account token) wins over basic auth.
+func reportAuthType() string {
+	var profile *config.Profile
+	if cfg, err := config.Load(); err == nil {
+		name := flagProfile
+		if name == "" {
+			name = cfg.CurrentProfile
+		}
+		if p, ok := cfg.Profiles[name]; ok {
+			profile = &p
+		}
+	}
+	rc := config.Resolve(flagURL, flagToken, flagUsername, flagPassword, flagOrgID, profile, config.Defaults{})
+	switch {
+	case rc.Token != "":
+		return "token"
+	case rc.Username != "" && rc.Password != "":
+		return "basic"
+	}
+	return ""
+}
+
+func newReportBugCmd() *cobra.Command {
+	var title, desc string
+	var noLast, last, dryRun bool
+	c := &cobra.Command{
+		Use:     "report-bug",
+		Aliases: []string{"bug", "report"},
+		Short:   "Report a bug in this CLI to its maintainers (scrubbed GitHub issue)",
+		Long: `Report a bug in this CLI as a GitHub issue on ` + reportRepo + `.
+
+Use it when the CLI itself misbehaves: a crash, wrong or missing output, a
+confusing error, a flag that does not work, or a missing feature you needed.
+Not for login problems, typos, permission errors or Grafana outages.
+
+The last failed grafana command (if it failed in the last 15 minutes) is
+attached automatically. Everything is scrubbed before it leaves your machine:
+the command keeps only its words and flag names, and the values you passed,
+tokens, emails, URLs, hosts, IPs, ids, issue keys and quoted text are removed
+from the error and from your title and description. The report includes the
+CLI version, OS and auth method, never your server, dashboards or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or GRAFANA_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
+
+Filed with the GitHub CLI (gh) when it is installed and signed in; an open
+report with the same title gets a comment instead of a duplicate. Without gh,
+a prefilled link to open the issue is printed. At most 5 reports a day.`,
+		Example: `  grafana report-bug -t "dashboard export drops panel links" -d "Exported a dashboard with -o json; panel links were missing"
+  grafana report-bug -t "crash on alert rule list" --dry-run`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rc := reportConfig()
+			r := report.Report{Title: title, Description: desc}
+			if !noLast {
+				f, err := report.LastFailure(rc)
+				switch {
+				case err == nil && (last || failedRecently(f.At)):
+					r.Failure = f
+				case last:
+					return err
+				}
+			}
+			machine := OutputFormat == "json" || OutputFormat == "yaml"
+			out := cmd.OutOrStdout()
+			if dryRun {
+				t, body := report.Preview(rc, r)
+				if machine {
+					return output.Print(out, OutputFormat, map[string]any{"title": t, "body": body, "repo": rc.Repo}, nil)
+				}
+				fmt.Fprintf(out, "Title: %s\n\n%s", t, body)
+				return nil
+			}
+			res, err := report.Submit(rc, r)
+			if err != nil {
+				return err
+			}
+			if !flagQuiet {
+				errOut := cmd.ErrOrStderr()
+				switch res.Action {
+				case "created":
+					fmt.Fprintf(errOut, "Filed %s\n", res.URL)
+				case "commented":
+					fmt.Fprintf(errOut, "An open report has the same title; added this occurrence to %s\n", res.URL)
+				default:
+					fmt.Fprintln(errOut, "GitHub CLI (gh) is not available or not signed in. Open this link to file the report:")
+				}
+			}
+			if machine {
+				return output.Print(out, OutputFormat, res, nil)
+			}
+			fmt.Fprintln(out, res.URL)
+			return nil
+		},
+	}
+	c.Flags().StringVarP(&title, "title", "t", "", "One line: what broke (required)")
+	c.Flags().StringVarP(&desc, "description", "d", "", "What you ran, what you expected, what happened instead")
+	c.Flags().BoolVar(&last, "last", false, "Attach the last failed command even if it is older than 15 minutes")
+	c.Flags().BoolVar(&noLast, "no-last", false, "Do not attach the last failed command")
+	c.Flags().BoolVar(&dryRun, "dry-run", false, "Show the report without filing it")
+	c.MarkFlagsMutuallyExclusive("last", "no-last")
+	return c
+}
+
+func failedRecently(at string) bool {
+	t, err := time.Parse(time.RFC3339, at)
+	return err == nil && time.Since(t) < recentFailure
+}
+
+// maskedCommandLine renders args with every value replaced, for bug reports,
+// and returns the values so they can be removed from the error text too.
+func maskedCommandLine(root *cobra.Command, args []string) (string, []string) {
+	cur := root
+	isCommand := func(word string, _ int) bool {
+		if sub := subcommand(cur, word); sub != nil {
+			cur = sub
+			return true
+		}
+		return false
+	}
+	takesValue := func(name string) bool {
+		for c := cur; c != nil; c = c.Parent() {
+			for _, fs := range []*pflag.FlagSet{c.Flags(), c.PersistentFlags()} {
+				var f *pflag.Flag
+				if len(name) == 1 {
+					f = fs.ShorthandLookup(name)
+				} else {
+					f = fs.Lookup(name)
+				}
+				if f != nil {
+					return f.NoOptDefVal == ""
+				}
+			}
+		}
+		return false
+	}
+	return report.MaskArgsValues("grafana", args, isCommand, takesValue)
+}
+
+// recordFailure keeps a scrubbed copy of a failed command for report-bug. The
+// values typed on the command (dashboard and folder names, UIDs, URLs, ...)
+// are removed from the error too: the API echoes them back.
+func recordFailure(root *cobra.Command, args []string, err error) {
+	if err == nil || len(args) > 0 && (args[0] == "report-bug" || args[0] == "bug" || args[0] == "report") {
+		return
+	}
+	rc := reportConfig()
+	masked, values := maskedCommandLine(root, args)
+	rc.Values = values
+	report.RecordFailure(rc, masked, err)
+}
+
+func subcommand(c *cobra.Command, word string) *cobra.Command {
+	for _, sub := range c.Commands() {
+		if sub.Name() == word || slices.Contains(sub.Aliases, word) {
+			return sub
+		}
+	}
+	return nil
+}
