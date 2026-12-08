@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -68,7 +69,18 @@ func Execute() error {
 			cleanupOldExecutable(goos, exe)
 		}
 	}
-	return newRootCmd().Execute()
+	root := newRootCmd()
+	defer func() {
+		if r := recover(); r != nil {
+			err := fmt.Errorf("panic: %v\n%s", r, debug.Stack())
+			recordFailure(root, os.Args[1:], err)
+			fmt.Fprintf(os.Stderr, "grafana crashed: %v\nThis is a bug. Report it (details are scrubbed first):\n  grafana report-bug -t \"crash: <what you ran>\"\n", r)
+			os.Exit(2)
+		}
+	}()
+	err := root.Execute()
+	recordFailure(root, os.Args[1:], err)
+	return err
 }
 
 func isTopLevel(cmd *cobra.Command, names ...string) bool {
@@ -234,6 +246,7 @@ Claude Code skill: https://github.com/piyush-gambhir/grafana-cli/blob/main/grafa
 	rootCmd.PersistentFlags().BoolVarP(&flagQuiet, "quiet", "q", false, "Suppress informational output")
 	rootCmd.PersistentFlags().BoolVarP(&flagVerbose, "verbose", "v", false, "Enable verbose HTTP logging")
 
+	rootCmd.AddCommand(newReportBugCmd())
 	rootCmd.AddCommand(newCommandsCmd())
 	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.AddCommand(newUpdateCmd())

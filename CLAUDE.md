@@ -4,7 +4,12 @@
 
 - **Binary:** `grafana`
 - **Config file:** `~/.config/grafana-cli/config.yaml`
-- **Env vars:** `GRAFANA_URL`, `GRAFANA_TOKEN`, `GRAFANA_USERNAME`, `GRAFANA_PASSWORD`, `GRAFANA_ORG_ID`
+- **Env vars:** `GRAFANA_URL`, `GRAFANA_TOKEN`, `GRAFANA_USERNAME`, `GRAFANA_PASSWORD`, `GRAFANA_ORG_ID`,
+  `GRAFANA_READ_ONLY`, `GRAFANA_NO_INPUT`, `GRAFANA_QUIET`, `GRAFANA_VERBOSE`, `GRAFANA_NO_UPDATE_NOTIFIER`
+- **Agent safety:** `--read-only` (or `GRAFANA_READ_ONLY=1`, or `read_only` in the profile) blocks every
+  write; deletes prompt unless `--confirm` is passed (and fail under `--no-input`);
+  `grafana commands resolve -- <args>` shows a command's effect without running it
+- **CLI bugs:** `grafana report-bug -t "what broke"` (see "Bug reports from agents")
 - **Update notice:** a once-a-day "new version" notice on stderr, only when stderr is a terminal (never in scripts, CI, or agent runs); off with `GRAFANA_NO_UPDATE_NOTIFIER=1`, `NO_UPDATE_NOTIFIER=1`, `CI`, or `--quiet`
 - **Auth methods:** API token (service account token) or basic auth (username/password)
 - **Config priority:** CLI flags > environment variables > profile config > defaults
@@ -185,7 +190,7 @@ grafana user list -o json
 grafana user get <id> -o json
 
 # Look up user by login or email
-grafana user lookup --login admin -o json
+grafana user lookup admin -o json
 
 # Show current authenticated user
 grafana user current -o json
@@ -222,7 +227,7 @@ grafana folder get <uid> -o json
 grafana folder create -f folder.json
 
 # View folder permissions
-grafana folder permissions <uid> -o json
+grafana folder permissions get <uid> -o json
 ```
 
 ### Configuration management
@@ -248,10 +253,10 @@ grafana config use-profile staging
 - Use `--query` on `dashboard list` to filter results server-side before parsing. `-q` is the global `--quiet` flag, not a query shorthand.
 - For bulk operations: list with `-o json`, parse with jq, then loop over results.
 - Many create/update commands require a `-f` flag pointing to a JSON or YAML file. Prepare the file first, then pass it.
-- Pagination is available on list commands via `--page` and `--limit` flags.  `dashboard list` and `folder list` default to `--limit 1000`; others default to 100.
+- Most list commands paginate with `--page` and `--limit`. `dashboard list` and `folder list` default to `--limit 1000`; others default to 100. `alert rule list`, `snapshot list` and `playlist list` default to `--limit 0` (all); `snapshot list` and `playlist list` have no `--page`.
 - The `dashboard` command has aliases: `dash`, `db`. The `datasource` command has alias `ds`. The `service-account` command has alias `sa`. The `library-element` command has alias `le`. The `preferences` command has alias `prefs`.
 - Use `grafana config view` to check current connection settings and confirm which profile is active.
-- Annotation time values (`--from`, `--to`) are in epoch milliseconds, not seconds.
+- `annotation list --from/--to` accept RFC3339, Unix seconds, epoch ms or epoch ns; the `time`/`timeEnd` fields in annotation JSON files are epoch milliseconds.
 
 ## Complete Command Reference
 
@@ -263,6 +268,8 @@ grafana config use-profile staging
 | `grafana version` | Print CLI version (plus the cached latest release, if known) |
 | `grafana update` | Install the latest release on macOS, Linux, or Windows (`--yes` skips the prompt; `--check [-o json]` only reports) |
 | `grafana completion` | Generate shell completion scripts |
+| `grafana commands resolve -- <args>` | Show the command, effect and flags arguments would run, offline |
+| `grafana report-bug -t <text>` | Report a CLI bug as a scrubbed GitHub issue (`-d`, `--dry-run`) |
 
 ### `grafana config` -- Manage CLI configuration
 
@@ -307,7 +314,7 @@ grafana config use-profile staging
 | `grafana folder create -f <file>` | Create a folder |
 | `grafana folder update <uid> -f <file>` | Update a folder |
 | `grafana folder delete <uid>` | Delete a folder |
-| `grafana folder permissions <uid>` | View/manage folder permissions |
+| `grafana folder permissions get\|update <uid>` | View/manage folder permissions |
 
 ### `grafana alert` -- Manage alerting resources
 
@@ -403,7 +410,7 @@ grafana config use-profile staging
 |---------|-------------|
 | `grafana user list` | List all users |
 | `grafana user get <id>` | Get user details |
-| `grafana user lookup` | Look up user by login or email (--login, --email) |
+| `grafana user lookup <login-or-email>` | Look up a user by login or email |
 | `grafana user update <id> -f <file>` | Update a user |
 | `grafana user orgs <id>` | List organizations a user belongs to |
 | `grafana user teams <id>` | List teams a user belongs to |
@@ -500,3 +507,23 @@ grafana config use-profile staging
 | `--username <user>` | Username for basic auth override |
 | `--password <pass>` | Password for basic auth override |
 | `--org-id <id>` | Organization ID override |
+| `--read-only` | Block write operations (safety mode for agents) |
+| `--no-input` | Disable all interactive prompts (for CI/agents) |
+| `-q, --quiet` | Suppress informational output |
+| `-v, --verbose` | Log HTTP requests to stderr (auth headers redacted) |
+
+## Bug reports from agents
+
+`grafana report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled
+`agent-report` on piyush-gambhir/grafana-cli. `Execute` records every failed command (masked) and
+panic for it; `recordFailure` also strips the user's argument values (dashboard UIDs, names) from the
+error text before `report.Scrub` runs. `internal/report` is dependency-free and copied verbatim from
+linear-cli; keep the copies in sync. `reportAllowedHosts` is only `github.com`: Grafana servers are
+self-hosted or `<stack>.grafana.net`, so every server host is private, and the CLI calls no grafana.com
+API. Triage with `gh issue list -R piyush-gambhir/grafana-cli --label agent-report`.
+
+## Maintainer note
+
+When you change commands, flags or auth, update this file, `README.md`, `grafana/SKILL.md`,
+`docs/llms.txt` and `grafana/references/commands.md` in the same change. CI runs
+`cli-go/scripts/check-llms.sh`, which fails if a top-level command is missing from `docs/llms.txt`.

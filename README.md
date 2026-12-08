@@ -142,6 +142,10 @@ These flags are available on every command:
 | `--username` | Username for basic auth |
 | `--password` | Password for basic auth |
 | `--org-id` | Organization ID |
+| `--read-only` | Block write operations (safety mode for agents) |
+| `--no-input` | Disable all interactive prompts (CI/agents) |
+| `--quiet`, `-q` | Suppress informational output |
+| `--verbose`, `-v` | Log HTTP requests (auth headers redacted) |
 
 ## Commands
 
@@ -254,7 +258,7 @@ List all versions of a dashboard.
 
 ```bash
 grafana dashboard versions abc123
-grafana dashboard versions abc123 --page 1 --limit 10
+grafana dashboard versions abc123 --limit 10
 ```
 
 #### `grafana dashboard restore <uid> <version>`
@@ -1314,6 +1318,38 @@ grafana update
 grafana update --yes
 grafana update --check -o json
 ```
+
+#### `grafana report-bug`
+
+Report a bug in the CLI itself as a scrubbed GitHub issue, with the last failed command attached.
+Needs no login; works under `--read-only`. See [For agents and scripts](#for-agents-and-scripts).
+
+```bash
+grafana report-bug -t "dashboard export drops panel links" -d "what I ran, expected, got"
+grafana report-bug -t "crash on alert rule list" --dry-run
+```
+
+#### `grafana commands resolve`
+
+Show the command, effect (`read`, `remote_write`, `local_write`) and flags a command line would run,
+offline and without running it.
+
+```bash
+grafana commands resolve -- dashboard delete abc123
+```
+
+## For agents and scripts
+
+- `-o json` / `-o yaml` on every list/get command; errors as `{"error": ..., "status_code": ...}` JSON
+  under `-o json`, exit code 1.
+- `--read-only` (or `GRAFANA_READ_ONLY=1`, or `read_only: true` in the profile) blocks every write
+  before a request is sent.
+- `--no-input` (or `GRAFANA_NO_INPUT=1`) never prompts; deletes then need `--confirm`.
+- `grafana commands resolve -- <args>` says whether a command line would read or write, without running it.
+- `grafana report-bug -t "what broke"` files a scrubbed GitHub issue (with the last failed command
+  attached) so agents can report CLI bugs as they hit them.
+- Agent skill: [grafana/SKILL.md](grafana/SKILL.md). LLM manual: [docs/llms.txt](docs/llms.txt).
+  Security and credential storage: [SECURITY.md](SECURITY.md).
 
 ## File Input Format
 

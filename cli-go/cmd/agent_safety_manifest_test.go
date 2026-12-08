@@ -42,7 +42,7 @@ func TestAgentSafetyCommandManifest(t *testing.T) {
 	walk(newRootCmd())
 	sort.Strings(entries)
 	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(entries, "\n"))))
-	const expectedDigest = "b960693a28d81eb828aa7292aed16069ef8ca07eb4da85c6c8e19d82f192cec9"
+	const expectedDigest = "2584c3f16dedcb06bdcdfba0b54618ed95e693f453aac1606cb50b8ab18432a9"
 	if digest != expectedDigest {
 		t.Fatalf("agent-safety command manifest changed: got %s; review command mutation/interaction annotations, then update expectedDigest", digest)
 	}
