@@ -15,6 +15,10 @@ Available on every command:
 | `--username` | | Username for basic auth override |
 | `--password` | | Password for basic auth override |
 | `--org-id` | | Organization ID override |
+| `--read-only` | | Block write operations (safety mode for agents) |
+| `--no-input` | | Disable all interactive prompts (for CI/agents) |
+| `--quiet` | `-q` | Suppress informational output |
+| `--verbose` | `-v` | Enable verbose HTTP logging (auth headers redacted) |
 
 ---
 
@@ -27,7 +31,33 @@ grafana update                 Install the latest release (macOS, Linux, Windows
 grafana update --check         Report current/latest versions (always queries GitHub); -o json for
                                current_version, latest_version, update_available, release_url, install_method
 grafana completion <shell>     Generate shell completion (bash, zsh, fish, powershell)
+grafana commands resolve -- <args>
+                               Show the command, effect and flags arguments would run (offline, JSON)
 ```
+
+### grafana report-bug
+
+```
+grafana report-bug -t <text> [-d <text>] [--dry-run] [--last | --no-last]
+```
+
+Report a bug in the CLI itself as a scrubbed, public GitHub issue on piyush-gambhir/grafana-cli. Aliases:
+`bug`, `report`. Needs no login and works under `--read-only`. Files through the GitHub CLI (`gh`)
+when it is signed in (an open report with the same title gets a comment instead), else prints a
+prefilled new-issue link. At most 5 reports a day.
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--title` | `-t` | One line: what broke (required) |
+| `--description` | `-d` | What you ran, what you expected, what happened instead |
+| `--last` | | Attach the last failed command even if it is older than 15 minutes |
+| `--no-last` | | Do not attach the last failed command |
+| `--dry-run` | | Show the report without filing it |
+
+The last failed command is masked (only command words and flag names) and its error is scrubbed of
+the values you passed, tokens, emails, URLs, hosts, IPs, ids, long numbers, names and quoted text.
+Turn reporting off with `NO_BUG_REPORTS=1` (all CLIs) or `GRAFANA_NO_BUG_REPORTS=1`: nothing is
+recorded and `report-bug` refuses to file.
 
 Update notice: in an interactive terminal, grafana checks GitHub at most once a day and prints a
 three-line "A new version of grafana is available" notice on stderr after the command's output. It
@@ -130,13 +160,13 @@ Alias for `create`. Same flags as `create`.
 ### grafana dashboard versions
 
 ```
-grafana dashboard versions <uid> [--page N] [--limit N]
+grafana dashboard versions <uid> [--limit N] [--start N]
 ```
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--page` | `1` | Page number |
-| `--limit` | `100` | Results per page |
+| `--limit` | `100` | Maximum number of versions to return |
+| `--start` | | Version ID to start from (for pagination) |
 
 ### grafana dashboard restore
 

@@ -151,6 +151,8 @@ It then tests the connection (calls `GET /api/org/`, falling back to `GET /api/h
 | `GRAFANA_VERBOSE` | Enable verbose HTTP logging to stderr when set to `true` or `1` |
 | `GRAFANA_NO_UPDATE_NOTIFIER` | Set to any value to turn off the update notice and its GitHub check |
 | `NO_UPDATE_NOTIFIER` | Same as `GRAFANA_NO_UPDATE_NOTIFIER` (shared across CLIs) |
+| `GRAFANA_NO_BUG_REPORTS` | Set to `1` to turn off `report-bug` and the recording of failed commands |
+| `NO_BUG_REPORTS` | Same as `GRAFANA_NO_BUG_REPORTS` (shared across CLIs) |
 | `CI` | When set to any value, the update notice and its GitHub check are skipped |
 | `XDG_CONFIG_HOME` | Overrides the base config directory (see Configuration) |
 
@@ -223,7 +225,7 @@ The `--if-not-exists` and `--if-exists` flags make create/delete idempotent, ide
 
 Invocation is `grafana <group> [subgroup] <command> [args] [flags]`. Every `list` command also responds to the alias `ls`. Run `grafana <command> --help` for built-in help.
 
-Top-level groups: `dashboard`, `datasource`, `folder`, `alert`, `org`, `team`, `user`, `service-account`, `annotation`, `snapshot`, `playlist`, `library-element`, `correlation`, `admin`, `preferences`, `config`, plus top-level commands `login`, `version`, `update`, `completion`.
+Top-level groups: `dashboard`, `datasource`, `folder`, `alert`, `org`, `team`, `user`, `service-account`, `annotation`, `snapshot`, `playlist`, `library-element`, `correlation`, `admin`, `preferences`, `config`, plus top-level commands `login`, `version`, `update`, `completion`, `commands`, `report-bug`.
 
 ### Top-level
 
@@ -233,6 +235,7 @@ grafana version                   # print CLI version, commit hash, build date, 
 grafana update [--yes]            # install the latest release from GitHub Releases (macOS, Linux, Windows)
 grafana update --check [-o json]  # report current/latest versions and whether an update is available
 grafana completion <shell>        # emit a shell completion script
+grafana report-bug -t <text> [-d <text>] [--dry-run] [--last | --no-last]   # report a CLI bug (see "Reporting bugs")
 ```
 
 - `grafana completion <shell>`, `<shell>` is one of `bash`, `zsh`, `fish`, `powershell`. Example: `grafana completion zsh > "${fpath[1]}/_grafana"`.
@@ -735,6 +738,12 @@ grafana admin stats -o json
 grafana admin reload dashboards
 grafana admin reload alerting
 ```
+
+## Reporting bugs
+
+`grafana report-bug -t "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on piyush-gambhir/grafana-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. No login needed; allowed under `--read-only`. Aliases: `bug`, `report`. The last failed command (within 15 minutes; `--last` attaches an older one, `--no-last` none) and its error are attached. Everything is scrubbed first: the command keeps only command words and flag names; the values typed on it (UIDs, names) are also removed from the error, as are tokens, emails, URLs, hosts, IPs, ids, numbers of 6+ digits, names after words like "dashboard", "folder" or "team", bracketed and quoted text, and non-English words. The report includes the CLI version, OS and auth method (`token` or `basic`), never your server, dashboards or account. Reports are public: keep names and ids out of the title and description. An open report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows the report without filing (`-o json` gives `{"title", "body", "repo"}`). Use it for CLI bugs, not for auth, permission, input or Grafana outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `GRAFANA_NO_BUG_REPORTS=1`: no failure is recorded and `report-bug` refuses to file.
 
 ## Output formats
 

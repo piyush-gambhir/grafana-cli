@@ -41,11 +41,14 @@ make fmt     # gofmt
 
 ## Project Structure
 
+The Go module lives in `cli-go/`:
+
 ```
-.
-├── main.go                 # Entry point
+cli-go/
+├── main.go                 # Entry point (calls cmd.Execute, prints errors)
 ├── cmd/                    # Cobra command definitions
-│   ├── root.go             # Root command, global flags
+│   ├── root.go             # Root command, global flags; Execute records failures for report-bug
+│   ├── report.go           # report-bug: scrubbed GitHub issues for CLI bugs
 │   ├── login.go            # Auth commands
 │   ├── dashboard/          # Dashboard CRUD commands
 │   │   ├── list.go
@@ -80,6 +83,7 @@ make fmt     # gofmt
 │   ├── cmdutil/            # Shared command utilities (Factory, flag helpers)
 │   ├── config/             # Config file and auth resolution
 │   ├── output/             # JSON/YAML/Table formatters
+│   ├── report/             # Bug-report scrubbing and filing (dependency-free, shared with the sibling CLIs)
 │   ├── build/              # Build version info
 │   └── update/             # Self-update logic
 ├── Makefile
@@ -113,7 +117,11 @@ make fmt     # gofmt
    - Add a `Long` description with examples to the command
    - Update `README.md` with the new command
    - Update `CLAUDE.md` if it's a commonly-used command
-   - Update the skill's `references/commands.md`
+   - Update `grafana/SKILL.md`, `docs/llms.txt` (CI runs `scripts/check-llms.sh`, which fails if a
+     top-level command is missing from it) and `grafana/references/commands.md`
+
+6. **Mark writes**: commands that change server state set `Annotations: map[string]string{"mutates": "true"}`
+   so `--read-only` blocks them; `agent_safety_manifest_test.go` fails until you review and update its digest.
 
 ## Code Style
 
@@ -161,8 +169,11 @@ This triggers GitHub Actions to:
 
 ## Reporting Issues
 
-- Use GitHub Issues
-- Include: CLI version (`grafana version`), OS/arch, command that failed, error output
+- Quickest: `grafana report-bug -t "what broke"` files a scrubbed, public issue with the last failed
+  command attached (coding agents do this automatically).
+- Or use GitHub Issues and include: CLI version (`grafana version`), OS/arch, command that failed,
+  error output (remove tokens, server URLs and private dashboard names)
+- Security problems: report privately (see [SECURITY.md](SECURITY.md))
 - For feature requests, describe the use case
 
 ## License

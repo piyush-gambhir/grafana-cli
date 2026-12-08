@@ -445,6 +445,7 @@ All connection settings can be provided via environment variables. This is the r
 | `GRAFANA_PASSWORD` | Password for basic auth | `admin` |
 | `GRAFANA_ORG_ID` | Organization ID | `1` |
 | `GRAFANA_READ_ONLY` | Enable read-only mode | `true` or `1` |
+| `GRAFANA_NO_BUG_REPORTS` / `NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands | `1` |
 | `XDG_CONFIG_HOME` | Override config directory base path | `/home/user/.config` |
 
 **Usage in a CI pipeline (GitHub Actions example):**
