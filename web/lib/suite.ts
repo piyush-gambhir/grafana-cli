@@ -1,55 +1,26 @@
 export interface SuiteProject {
   name: string;
-  website: string;
-  repository: string;
+  href: string;
+  about: string;
 }
 
+const project = (name: string, about: string): SuiteProject => ({
+  name,
+  href: `https://projects.piyushgambhir.com/${name}`,
+  about,
+});
+
 export const suite: readonly SuiteProject[] = [
-  {
-    name: 'jira-cli',
-    website: 'https://projects.piyushgambhir.com/jira-cli',
-    repository: 'https://github.com/piyush-gambhir/jira-cli',
-  },
-  {
-    name: 'cubeapm-cli',
-    website: 'https://projects.piyushgambhir.com/cubeapm-cli',
-    repository: 'https://github.com/piyush-gambhir/cubeapm-cli',
-  },
-  {
-    name: 'es-cli',
-    website: 'https://projects.piyushgambhir.com/es-cli',
-    repository: 'https://github.com/piyush-gambhir/es-cli',
-  },
-  {
-    name: 'grafana-cli',
-    website: 'https://projects.piyushgambhir.com/grafana-cli',
-    repository: 'https://github.com/piyush-gambhir/grafana-cli',
-  },
-  {
-    name: 'jenkins-cli',
-    website: 'https://projects.piyushgambhir.com/jenkins-cli',
-    repository: 'https://github.com/piyush-gambhir/jenkins-cli',
-  },
-  {
-    name: 'nginxpm-cli',
-    website: 'https://projects.piyushgambhir.com/nginxpm-cli',
-    repository: 'https://github.com/piyush-gambhir/nginxpm-cli',
-  },
-  {
-    name: 'bing-webmaster-cli',
-    website: 'https://projects.piyushgambhir.com/bing-webmaster-cli',
-    repository: 'https://github.com/piyush-gambhir/bing-webmaster-cli',
-  },
-  {
-    name: 'gsc-cli',
-    website: 'https://projects.piyushgambhir.com/gsc-cli',
-    repository: 'https://github.com/piyush-gambhir/gsc-cli',
-  },
-  {
-    name: 'reckon',
-    website: 'https://projects.piyushgambhir.com/reckon',
-    repository: 'https://github.com/piyush-gambhir/reckon',
-  },
+  project('jira-cli', 'Issues, sprints and boards in Jira'),
+  project('cubeapm-cli', 'Traces, metrics and logs in CubeAPM'),
+  project('es-cli', 'Searches, indices and clusters in Elasticsearch'),
+  project('grafana-cli', 'Dashboards, queries and alerts in Grafana'),
+  project('jenkins-cli', 'Jobs, builds and logs in Jenkins'),
+  project('nginxpm-cli', 'Hosts and certificates in Nginx Proxy Manager'),
+  project('bing-webmaster-cli', 'Search traffic and crawling in Bing'),
+  project('gsc-cli', 'Search traffic and indexing in Google'),
+  project('freshdesk-cli', 'Tickets and customers in Freshdesk'),
+  project('reckon', 'One place for agents to use all of your tools'),
 ];
 
 export function getOtherSuiteProjects(currentSite: string): SuiteProject[] {
