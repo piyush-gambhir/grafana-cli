@@ -83,7 +83,10 @@ func Start(currentVersion, configDir string) <-chan *UpdateInfo {
 		return ch
 	}
 	entry.LastChecked = now().UTC().Format(time.RFC3339)
-	writeEntry(path, entry)
+	if err := writeEntry(path, entry); err != nil {
+		close(ch)
+		return ch
+	}
 	go func() {
 		info, _ := fetchAndCache(currentVersion, path, backgroundTimeout)
 		ch <- info
@@ -266,24 +269,34 @@ func readEntry(path string) cacheEntry {
 	return entry
 }
 
-func writeEntry(path string, entry cacheEntry) {
+func writeEntry(path string, entry cacheEntry) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return
+		return err
 	}
 	data, err := json.MarshalIndent(entry, "", "  ")
 	if err != nil {
-		return
+		return err
 	}
 	tmp, err := os.CreateTemp(dir, ".update-check-*")
 	if err != nil {
-		return
+		return err
 	}
 	_, werr := tmp.Write(data)
 	cerr := tmp.Close()
-	if werr != nil || cerr != nil || os.Rename(tmp.Name(), path) != nil {
+	if werr != nil {
 		_ = os.Remove(tmp.Name())
+		return werr
 	}
+	if cerr != nil {
+		_ = os.Remove(tmp.Name())
+		return cerr
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	return nil
 }
 
 func isNewer(latest, current string) (bool, error) {
