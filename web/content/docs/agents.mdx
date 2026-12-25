@@ -5,6 +5,24 @@ description: Structured output, safety flags, and non-interactive Grafana workfl
 
 Grafana CLI exposes global controls intended for scripts and coding agents.
 
+## Hand it to your agent
+
+Send your agent this message:
+
+```text
+Set up Grafana CLI for me. Read https://projects.piyushgambhir.com/grafana-cli/llms.txt and follow the steps there. Check with me before you change anything in Grafana.
+```
+
+[`llms.txt`](https://projects.piyushgambhir.com/grafana-cli/llms.txt) tells it how to install the tool, what to
+ask you to do, and which rules to follow. Signing in stays with you: run `grafana login` yourself, so
+no password or key passes through the conversation.
+
+To teach an agent the commands without the rest, add the skill:
+
+```bash
+npx skills add piyush-gambhir/grafana-cli@grafana
+```
+
 ## The output contract
 
 - Use `-o json` when the result will be parsed.
