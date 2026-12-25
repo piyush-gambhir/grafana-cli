@@ -86,36 +86,3 @@ func TestIdempotentFlags_IfExists_OtherError(t *testing.T) {
 		t.Fatal("403 error should NOT be treated as not found")
 	}
 }
-
-func TestQuietFlag_SuppressesInfoMessages(t *testing.T) {
-	var buf bytes.Buffer
-	quiet := true
-
-	infoMsg := "Datasource created successfully"
-
-	if !quiet {
-		buf.WriteString(infoMsg + "\n")
-	}
-
-	if buf.Len() != 0 {
-		t.Errorf("expected no output when quiet=true, got: %s", buf.String())
-	}
-}
-
-func TestQuietFlag_AllowsOutput(t *testing.T) {
-	var buf bytes.Buffer
-	quiet := false
-
-	infoMsg := "Datasource created successfully"
-
-	if !quiet {
-		buf.WriteString(infoMsg + "\n")
-	}
-
-	if buf.Len() == 0 {
-		t.Error("expected output when quiet=false")
-	}
-	if buf.String() != infoMsg+"\n" {
-		t.Errorf("got %q, want %q", buf.String(), infoMsg+"\n")
-	}
-}
