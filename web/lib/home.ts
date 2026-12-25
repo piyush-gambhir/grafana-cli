@@ -3,8 +3,7 @@ import { site } from './site';
 /** The words on the home page. */
 export const home = {
   lede:
-    'Find dashboards, run queries and manage alerts, on Grafana Cloud or your own server.',
-  platforms: 'For macOS and Linux.',
+    'Your agent can find dashboards, read metrics and logs, and look after alerts, on Grafana Cloud or your own server.',
   installNote: 'This gets the latest release and puts it on your machine.',
   structuredDescription: site.description,
   keywords: [
@@ -15,6 +14,15 @@ export const home = {
     'terminal automation',
     'grafana automation',
   ],
+  agent: {
+    service: 'Grafana',
+    skillPath: 'grafana/SKILL.md',
+    skillCommand: 'npx skills add piyush-gambhir/grafana-cli@grafana',
+    loginCommand: 'grafana login',
+    checkCommand: 'grafana user current -o json',
+    resolveCommand: 'grafana commands resolve -- dashboard delete checkout',
+    envPrefix: 'GRAFANA',
+  },
   coversIntro: 'What you’d otherwise click through Grafana to do.',
   areas: [
     {
@@ -45,7 +53,7 @@ export const home = {
   ],
   steps: [
     {
-      title: 'Connect',
+      title: 'Sign in',
       body: 'Enter your Grafana address and a service account token.',
       command: 'grafana login',
     },

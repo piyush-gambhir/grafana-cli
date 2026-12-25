@@ -1,3 +1,4 @@
+import { agentSetup } from '@/lib/agent-setup';
 import { source } from '@/lib/source';
 import { llms } from 'fumadocs-core/source';
 import { siteUrl } from '@/lib/shared';
@@ -15,6 +16,6 @@ export async function GET() {
     .join('\n');
 
   return new Response(
-    `${docsIndex}\n\n${intro}\n\n## Related independent CLI projects\n\n${relatedProjects}\n`,
+    `${intro}\n\n${agentSetup}\n\n${docsIndex}\n\n## Related independent CLI projects\n\n${relatedProjects}\n`,
   );
 }
