@@ -11,7 +11,7 @@ export async function GET() {
     'Grafana CLI is an independent, unofficial command-line interface built for coding agents and any shell-capable agent harness, including Claude Code, OpenAI Codex, and Cursor. It provides structured JSON/YAML output, read-only safety, and no-input automation for dashboards, datasources, and alerting.';
   const docsIndex = (await llms(source).index()).replaceAll('](/', `](${siteUrl}/`);
   const relatedProjects = getOtherSuiteProjects(site.repo)
-    .map(({ name, website }) => `- [${name}](${website})`)
+    .map(({ name, href }) => `- [${name}](${href})`)
     .join('\n');
 
   return new Response(
