@@ -22,6 +22,8 @@ export const home = {
     checkCommand: 'grafana user current -o json',
     resolveCommand: 'grafana commands resolve -- dashboard delete checkout',
     envPrefix: 'GRAFANA',
+    reads: ['dashboard list', 'alert rule list'],
+    writes: ['dashboard restore', 'dashboard delete'],
   },
   coversIntro: 'What you’d otherwise click through Grafana to do.',
   areas: [
