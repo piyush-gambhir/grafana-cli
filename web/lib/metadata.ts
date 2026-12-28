@@ -17,8 +17,7 @@ export const homeSocialImage = {
 
 export const repoUrl = `https://github.com/${site.repo}`;
 export const socialImage = `${siteUrl}/og/docs/image.png`;
-export const siteMetadataDescription =
-  'Independent, unofficial Grafana CLI for Claude Code, OpenAI Codex, Cursor, or shell agents: JSON/YAML, read-only, no-input dashboard/datasource/alert automation.';
+export const siteMetadataDescription = site.metadata.description;
 
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
