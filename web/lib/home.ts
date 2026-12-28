@@ -1,7 +1,18 @@
+import { Bell, History, ScrollText } from 'lucide-react';
 import { site } from './site';
 
 /** The words on the home page. */
 export const home = {
+  heading: 'Run Grafana from your terminal',
+  intro:
+    'Read logs, check alerts and restore dashboards, or let your coding agent do it.',
+  /** Tabs of the demo, in the order of the sessions in demo.json. */
+  examples: [
+    { title: 'Restore', icon: History },
+    { title: 'Logs', icon: ScrollText },
+    { title: 'Alerts', icon: Bell },
+  ],
+  /** The social card's description. */
   lede:
     'Your agent can find dashboards, read metrics and logs, and look after alerts, on Grafana Cloud or your own server.',
   installNote: 'This gets the latest release and puts it on your machine.',
@@ -24,6 +35,10 @@ export const home = {
     envPrefix: 'GRAFANA',
     reads: ['dashboard list', 'alert rule list'],
     writes: ['dashboard restore', 'dashboard delete'],
+  },
+  cards: {
+    title: 'Every card is one command',
+    body: 'Pick one to copy the command behind it.',
   },
   coversIntro: 'What you’d otherwise click through Grafana to do.',
   areas: [
@@ -53,16 +68,9 @@ export const home = {
       href: '/docs/authentication',
     },
   ],
-  steps: [
-    {
-      title: 'Sign in',
-      body: 'Enter your Grafana address and a service account token.',
-      command: 'grafana login',
-    },
-    {
-      title: 'Try it',
-      body: 'List your dashboards.',
-      command: 'grafana dashboard list',
-    },
-  ],
+  signIn: {
+    title: 'Sign in',
+    body: 'Enter your Grafana address and a service account token.',
+    command: 'grafana login',
+  },
 };
